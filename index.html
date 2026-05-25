@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanki Flow - Consola de Automatización</title>
+    <!-- Tailwind CSS para diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para iconos limpios y visuales -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex">
+
+    <!-- 1. BARRA LATERAL (SIDEBAR) -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between hidden md:flex">
+        <div class="p-6">
+            <!-- Logo Fanki -->
+            <div class="flex items-center gap-3 pb-8 border-b border-slate-100">
+                <div class="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200">
+                    <i data-lucide="ticket" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Fanki <span class="text-indigo-600 font-medium text-sm">Flow</span></h1>
+                </div>
+            </div>
+
+            <!-- Navegación -->
+            <nav class="mt-8 space-y-2">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    Dashboard
+                </button>
+                <button onclick="switchTab('database')" id="btn-database" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="database-zap" class="w-5 h-5"></i>
+                    Base de Datos y Limpieza
+                </button>
+                <button onclick="switchTab('marketing')" id="btn-marketing" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all bg-indigo-50 text-indigo-600">
+                    <i data-lucide="megaphone" class="w-5 h-5"></i>
+                    Flujos de Marketing
+                </button>
+            </nav>
+        </div>
+
+        <div class="p-6 border-t border-slate-100 text-xs text-slate-400">
+            Desarrollo Web - Actividad 4
+        </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 flex flex-col min-h-screen overflow-x-hidden">
+        
+        <!-- ENCABEZADO SUPERIOR -->
+        <header class="bg-white border-b border-slate-200 h-16 px-8 flex items-center justify-between sticky top-0 z-10">
+            <h2 id="page-title" class="text-lg font-bold text-slate-800">Automatización de Flujos Lógicos</h2>
+            <div class="flex items-center gap-4">
+                <button onclick="simularSincronizacion()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition-all">
+                    <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+                    Sincronizar API
+                </button>
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center">
+                    DA
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR DE VISTAS DINÁMICAS -->
+        <div class="p-8 flex-1 max-w-7xl w-full mx-auto space-y-8">
+            
+            <!-- NOTIFICACIONES EMULADAS (TOASTS) -->
+            <div id="toast" class="hidden fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm max-w-md transition-all duration-300 transform translate-y-10 opacity-0">
+                <i id="toast-icon" class="w-5 h-5"></i>
+                <span id="toast-message" class="font-medium"></span>
+            </div>
+
+            <!-- ================= VISTA 1: DASHBOARD ================= -->
+            <section id="view-dashboard" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Registros Totales</p>
+                            <h3 id="stat-total" class="text-3xl font-bold text-slate-800 mt-1">3</h3>
+                        </div>
+                        <div class="bg-blue-50 text-blue-600 p-3 rounded-xl"><i data-lucide="users" class="w-6 h-6"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Flujos Activos</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1">2</h3>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl"><i data-lucide="git-fork" class="w-6 h-6"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Impacto de Campañas</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1">94.2%</h3>
+                        </div>
+                        <div class="bg-indigo-50 text-indigo-600 p-3 rounded-xl"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Estado de Integración Externa (REST / Swagger)
+                    </h3>
+                    <p class="text-sm text-slate-500">La aplicación simula en tiempo real las operaciones CRUD correspondientes a la arquitectura Back-End[cite: 6].</p>
+                    <div class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto shadow-inner">
+                        { "status": "200 OK", "database": "Connected (Memory_Array)", "active_endpoints": ["POST /api/v1/customers", "GET /api/v1/customers"] }
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 2: BASE DE DATOS Y LIMPIEZA ================= -->
+            <section id="view-database" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Formulario -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit space-y-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Ingesta de Compradores</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">Simulación de la operación POST[cite: 6].</p>
+                        </div>
+                        <form id="customer-form" onsubmit="addCustomer(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Nombre Completo</label>
+                                <input type="text" id="cust-name" placeholder="Ej. Juan Pérez" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Correo Electrónico</label>
+                                <input type="email" id="cust-email" placeholder="juan@fanki.co" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Preferencia de Evento</label>
+                                <select id="cust-preference" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-all">
+                                    <option value="" disabled selected>Selecciona un tipo de evento</option>
+                                    <option value="Deportivo">⚽ Deportivo</option>
+                                    <option value="Cultural">🎭 Cultural</option>
+                                    <option value="Concierto">🎸 Concierto</option>
+                                    <option value="Académico">🎓 Académico</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                Procesar y Guardar
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabla de Datos -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between">
+                        <div class="p-6 pb-0 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800">Registros en Memoria</h3>
+                                <p class="text-xs text-slate-400 mt-0.5">Datos normalizados (sin duplicados y correos en minúsculas).</p>
+                            </div>
+                            <span class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold" id="badge-count">3 Registros</span>
+                        </div>
+                        
+                        <div class="overflow-x-auto mt-4 flex-1">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-400 text-xs uppercase font-semibold border-b border-slate-100">
+                                        <th class="px-6 py-3">Nombre</th>
+                                        <th class="px-6 py-3">Correo Electrónico</th>
+                                        <th class="px-6 py-3">Preferencia</th>
+                                        <th class="px-6 py-3 text-right">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customer-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Insertado dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VISTA 3: FLUJOS DE MARKETING ================= -->
+            <section id="view-marketing" class="space-y-6">
+                <!-- PANEL DE FILTRADO AGREGADO -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Segmentación de Audiencia Activa</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Define qué grupo de la base de datos impactarás antes de correr los flujos lógicos.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-bold text-slate-500 uppercase whitespace-nowrap">Filtrar por Evento:</label>
+                        <select id="segment-filter" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium focus:outline-none focus:border-indigo-500 transition-all">
+                            <option value="ALL">🌐 Todos los Compradores</option>
+                            <option value="Deportivo">⚽ Solo Deportivos</option>
+                            <option value="Cultural">🎭 Solo Culturales</option>
+                            <option value="Concierto">🎸 Solo Conciertos</option>
+                            <option value="Académico">🎓 Solo Académicos</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Tarjeta Flujo 1 -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-6 hover:border-indigo-300 transition-all">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="bg-amber-50 text-amber-600 p-3 rounded-xl">
+                                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                                </div>
+                                <span class="bg-amber-50 text-amber-700 text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Listo para ejecutar
+                                </span>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-slate-800">Flujo: Carrito Abandonado (Boletería)</h4>
+                                <p class="text-sm text-slate-500 mt-1">Detecta reservas inconclusas y envía alertas personalizadas para incentivar el cierre de la compra antes de liberar el inventario.</p>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-400">Canal: Email Flow</span>
+                            <button onclick="ejecutarFlujo('Carrito Abandonado')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-5 py-2 rounded-xl transition-all flex items-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                Ejecutar Flujo Lógico
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Flujo 2 -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-6 hover:border-indigo-300 transition-all">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div class="bg-purple-50 text-purple-600 p-3 rounded-xl">
+                                    <i data-lucide="trending-up" class="w-6 h-6"></i>
+                                </div>
+                                <span class="bg-purple-50 text-purple-700 text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span> Listo para ejecutar
+                                </span>
+                            </div>
+                            <div>
+                                <h4 class="text-base font-bold text-slate-800">Flujo: Upselling & Cross-selling</h4>
+                                <p class="text-sm text-slate-500 mt-1">Dispara promociones dirigidas. Si el cliente prefiere eventos <b>Deportivos</b> ofrece upgrades VIP; si prefiere <b>Conciertos</b>, ofrece pases de parqueadero.</p>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-medium text-slate-400">Canal: Email + WhatsApp</span>
+                            <button onclick="ejecutarFlujo('Upselling & Cross-selling')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-5 py-2 rounded-xl transition-all flex items-center gap-2">
+                                <i data-lucide="play" class="w-4 h-4"></i>
+                                Ejecutar Flujo Lógico
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= CONSOLE DE RESULTADOS SEGMENTADOS ================= -->
+                <div id="result-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+                    <div class="p-6 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-emerald-100 text-emerald-700 p-2 rounded-lg">
+                                <i data-lucide="terminal" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-base font-bold text-slate-800">Consola de Resultados: <span id="result-flow-name" class="text-indigo-600">Ninguno</span></h3>
+                                <p class="text-xs text-slate-400">Resultados del procesamiento aislado según el filtro seleccionado.</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-50 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
+                            Status: 200 OK
+                        </span>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Logs Técnicos Iterativos -->
+                        <div class="lg:col-span-1 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Logs Iterativos del Servidor</h4>
+                            <div id="log-output" class="bg-slate-900 text-slate-300 p-4 rounded-xl font-mono text-xs h-72 overflow-y-auto space-y-1 shadow-inner">
+                                <!-- Líneas añadidas por JS -->
+                            </div>
+                        </div>
+
+                        <!-- Previsualización Segmentada Dinámica -->
+                        <div class="lg:col-span-2 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Muestra de Salida Automática</h4>
+                                <!-- Controles de paginación para navegar entre usuarios filtrados -->
+                                <div id="pagination-controls" class="flex items-center gap-2 hidden">
+                                    <button onclick="cambiarUsuarioPrevisualizado(-1)" class="p-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"><i data-lucide="chevron-left" class="w-3 h-3"></i></button>
+                                    <span id="page-indicator" class="text-xs font-mono text-slate-500">1 de 1</span>
+                                    <button onclick="cambiarUsuarioPrevisualizado(1)" class="p-1 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 transition-all"><i data-lucide="chevron-right" class="w-3 h-3"></i></button>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 h-72 overflow-y-auto flex flex-col justify-between">
+                                <div id="preview-content" class="space-y-3">
+                                    <!-- Mensaje dinámico del usuario activo -->
+                                </div>
+                                <div class="text-right text-[10px] text-slate-400 font-mono mt-4 pt-2 border-t border-slate-200 flex justify-between items-center">
+                                    <span>Fanki Trigger Engine v1.2.0</span>
+                                    <span>Usuarios Impactados: <span id="log-total-count" class="font-bold text-slate-700">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- LOGICA JAVASCRIPT AVANZADA CON ARRAYS E ITERACIONES -->
+    <script>
+        // Base de datos en memoria inicial
+        let customers = [
+            { id: 1, name: "Carlos Mendoza", email: "carlos.mendoza@gmail.com", preference: "Deportivo" },
+            { id: 2, name: "Mariana Restrepo", email: "mariana.r@outlook.com", preference: "Concierto" },
+            { id: 3, name: "Alejandro Gómez", email: "gomez.alejo@fanki.co", preference: "Cultural" }
+        ];
+
+        // Variables de control para la paginación del log de salida
+        let usuariosFiltradosGlobal = [];
+        let indexUsuarioActual = 0;
+        let nombreFlujoGlobal = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderTable();
+        });
+
+        function switchTab(tabId) {
+            const views = ['dashboard', 'database', 'marketing'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`btn-${v}`).classList.remove('bg-indigo-50', 'text-indigo-600');
+                document.getElementById(`btn-${v}`).classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.add('bg-indigo-50', 'text-indigo-600');
+            document.getElementById(`btn-${tabId}`).classList.remove('text-slate-600', 'hover:bg-slate-100');
+            
+            const titles = { dashboard: 'Dashboard de Control', database: 'Gestión de Base de Datos', marketing: 'Automatización de Flujos Lógicos' };
+            document.getElementById('page-title').innerText = titles[tabId];
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('customer-table-body');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+
+            customers.forEach(cust => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-all";
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-slate-800">${cust.name}</td>
+                    <td class="px-6 py-4 text-slate-500 font-mono text-xs">${cust.email}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${getBadgeClass(cust.preference)}">
+                            ${cust.preference}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="deleteCustomer(${cust.id})" class="text-rose-500 hover:text-rose-700 transition-all">
+                            <i data-lucide="trash-2" class="w-4 h-4 inline"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('badge-count').innerText = `${customers.length} Registros`;
+            document.getElementById('stat-total').innerText = customers.length;
+            lucide.createIcons();
+        }
+
+        function getBadgeClass(pref) {
+            const styles = { Deportivo: 'bg-blue-50 text-blue-700', Cultural: 'bg-amber-50 text-amber-700', Concierto: 'bg-purple-50 text-purple-700', Académico: 'bg-emerald-50 text-emerald-700' };
+            return styles[pref] || 'bg-slate-100 text-slate-700';
+        }
+
+        function addCustomer(e) {
+            e.preventDefault();
+            const cleanName = document.getElementById('cust-name').value.trim();
+            const cleanEmail = document.getElementById('cust-email').value.trim().toLowerCase();
+            const preference = document.getElementById('cust-preference').value;
+
+            if (customers.some(c => c.email === cleanEmail)) {
+                showToast(`Error 400: El correo "${cleanEmail}" ya existe.`, 'error');
+                return;
+            }
+
+            customers.push({ id: Date.now(), name: cleanName, email: cleanEmail, preference: preference });
+            renderTable();
+            showToast('¡Registro guardado con éxito!', 'success');
+            document.getElementById('customer-form').reset();
+        }
+
+        function deleteCustomer(id) {
+            customers = customers.filter(c => c.id !== id);
+            renderTable();
+            showToast('Registro eliminado.', 'success');
+        }
+
+        // ================= ALGORITMO DE FILTRADO Y PROCESAMIENTO ITERATIVO =================
+        function ejecutarFlujo(nombreFlujo) {
+            if (customers.length === 0) {
+                showToast(`Error: No hay usuarios en la base de datos para procesar.`, 'error');
+                return;
+            }
+
+            const filtroSeleccionado = document.getElementById('segment-filter').value;
+            nombreFlujoGlobal = nombreFlujo;
+
+            // Lógica estructurada de filtrado (Backend simulado)
+            if (filtroSeleccionado === 'ALL') {
+                usuariosFiltradosGlobal = [...customers];
+            } else {
+                usuariosFiltradosGlobal = customers.filter(c => c.preference === filtroSeleccionado);
+            }
+
+            if (usuariosFiltradosGlobal.length === 0) {
+                showToast(`Cero registros encontrados para la preferencia: ${filtroSeleccionado}`, 'error');
+                return;
+            }
+
+            // Inicializar vistas del panel
+            document.getElementById('result-panel').classList.remove('hidden');
+            document.getElementById('result-flow-name').innerText = `${nombreFlujo} [Segmento: ${filtroSeleccionado}]`;
+            
+            const logOutput = document.getElementById('log-output');
+            logOutput.innerHTML = '';
+            indexUsuarioActual = 0;
+
+            const timestamp = new Date().toLocaleTimeString();
+            logOutput.innerHTML += `<p class="text-slate-500">[${timestamp}] INFO: Ejecutando Query con filtro: "${filtroSeleccionado}"</p>`;
+            logOutput.innerHTML += `<p class="text-indigo-400">[${timestamp}] GET /api/v1/customers/filter?type=${filtroSeleccionado}</p>`;
+            logOutput.innerHTML += `<p class="text-emerald-400">[${timestamp}] SUCCESS: Se encontraron ${usuariosFiltradosGlobal.length} registros para procesar.</p>`;
+
+            // Simular un ciclo de procesamiento lógico (Bucle foreach simulado en logs)
+            usuariosFiltradosGlobal.forEach((user, idx) => {
+                logOutput.innerHTML += `<p class="text-slate-400 mt-1">[${timestamp}] Processing [${idx + 1}/${usuariosFiltradosGlobal.length}]: ${user.name}</p>`;
+                logOutput.innerHTML += `<p class="text-amber-400">>> Target Event: ${user.preference} | Action: Send payload to [${user.email}]</p>`;
+            });
+
+            logOutput.innerHTML += `<p class="text-emerald-400 font-bold mt-2">[${timestamp}] STATUS 200: Ciclo completado sin advertencias.</p>`;
+
+            // Gestionar controles de paginación si hay más de un usuario resultante
+            const paginator = document.getElementById('pagination-controls');
+            if (usuariosFiltradosGlobal.length > 1) {
+                paginator.classList.remove('hidden');
+            } else {
+                paginator.classList.add('hidden');
+            }
+
+            // Dibujar la vista del primer correo procesado
+            actualizarPrevisualización();
+            document.getElementById('log-total-count').innerText = usuariosFiltradosGlobal.length;
+            logOutput.scrollTop = logOutput.scrollHeight;
+            showToast(`¡Flujo procesado para ${usuariosFiltradosGlobal.length} usuarios!`, 'success');
+        }
+
+        // Renderiza el contenido del correo dependiendo del índice activo
+        function actualizarPrevisualización() {
+            const user = usuariosFiltradosGlobal[indexUsuarioActual];
+            const previewContent = document.getElementById('preview-content');
+            
+            document.getElementById('page-indicator').innerText = `${indexUsuarioActual + 1} de ${usuariosFiltradosGlobal.length}`;
+
+            if (nombreFlujoGlobal === 'Carrito Abandonado') {
+                previewContent.innerHTML = `
+                    <div class="text-xs text-slate-400 font-mono mb-2 border-b border-slate-100 pb-1">
+                        <b>De:</b> alerts@fanki.co<br>
+                        <b>Para:</b> ${user.email}<br>
+                        <b>Asunto:</b> ¡No te quedes por fuera, ${user.name}! 🎟️
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-lg p-4 text-sm space-y-2 shadow-sm">
+                        <p class="font-bold text-slate-800">¡Hola, ${user.name}! 👋</p>
+                        <p class="text-slate-600 text-xs">Tu reserva para el sector de tipo <b>${user.preference}</b> sigue guardada. Completa tu proceso de compra antes de que las entradas expiren y se liberen al público.</p>
+                        <div class="pt-1">
+                            <span class="inline-block bg-indigo-600 text-white font-medium text-[11px] px-3 py-1.5 rounded-lg shadow-sm">
+                                Asegurar mi Boleta →
+                            </span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Upselling e inyección basada en su preferencia real
+                let beneficio = "un descuento especial para parqueaderos VIP integrados";
+                if (user.preference === "Concierto") beneficio = "un 25% de descuento para upgrade de sillas en zona Platino";
+                if (user.preference === "Cultural") beneficio = "una escarapela conmemorativa del evento y acceso prioritario";
+                if (user.preference === "Académico") beneficio = "un pase libre para los talleres prácticos del día siguiente";
+
+                previewContent.innerHTML = `
+                    <div class="text-xs text-slate-400 font-mono mb-2 border-b border-slate-100 pb-1">
+                        <b>Canal de Salida:</b> Segmented Email Engine<br>
+                        <b>Destinatario:</b> ${user.email}
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-lg p-4 text-sm space-y-2 shadow-sm border-l-4 border-l-purple-500">
+                        <p class="font-bold text-slate-800">✨ Promo a la medida para ${user.name}</p>
+                        <p class="text-slate-600 text-xs">Identificamos tu gran interés en la categoría <span class="bg-purple-50 text-purple-700 px-1.5 py-0.5 rounded font-bold">${user.preference}</span>. Por eso, agregamos a tu perfil: <b>${beneficio}</b>.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Navegación entre las tarjetas del paginador
+        function cambiarUsuarioPrevisualizado(direccion) {
+            indexUsuarioActual += direccion;
+
+            if (indexUsuarioActual < 0) {
+                indexUsuarioActual = usuariosFiltradosGlobal.length - 1;
+            } else if (indexUsuarioActual >= usuariosFiltradosGlobal.length) {
+                indexUsuarioActual = 0;
+            }
+
+            actualizarPrevisualización();
+        }
+
+        function simularSincronizacion() {
+            const icon = document.getElementById('sync-icon');
+            icon.classList.add('animate-spin');
+            setTimeout(() => {
+                icon.classList.remove('animate-spin');
+                showToast('API sincronizada con los endpoints de Swagger.', 'success');
+            }, 1000);
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msgSpan = document.getElementById('toast-message');
+            msgSpan.innerText = message;
+
+            if (type === 'success') {
+                toast.className = "fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-white border border-emerald-200 text-emerald-800 max-w-md transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.className = "w-5 h-5 text-emerald-600";
+            } else {
+                toast.className = "fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg bg-white border border-rose-200 text-rose-800 max-w-md transition-all duration-300 transform translate-y-0 opacity-100";
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.className = "w-5 h-5 text-rose-600";
+            }
+            lucide.createIcons();
+            setTimeout(() => { toast.classList.add('translate-y-10', 'opacity-0'); }, 4000);
+        }
+    </script>
+</body>
+</html>
